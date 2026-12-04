@@ -1,4 +1,7 @@
-// ---------- USUARIO QUE INICIÓ SESIÓN ----------
+Este código sirve para controlar el funcionamiento de la librería. Primero verifica que el usuario haya iniciado sesión y muestra su nombre, semestre y especialidad.
+    Después carga los libros que le corresponden según su semestre y permite buscarlos.
+    También controla el carrito de compras, donde se pueden agregar o quitar libros, calcular el total y pasar a la página de pago.
+
 var usuario = JSON.parse(localStorage.getItem("usuarioActual") || "null");
 var libros = [];
 
