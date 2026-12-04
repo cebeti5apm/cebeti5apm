@@ -1,3 +1,5 @@
+Este código sirve para controlar el carrito de compras de la librería. Permite agregar libros, eliminar los que ya no se desean y vaciar el carrito por completo.
+También calcula el precio total de los libros, muestra sus nombres y precios, y guarda la información en el navegador para que no se pierda al actualizar la página.
 
 function agregar(id) {
     // Revisar si el libro ya está en el carrito
