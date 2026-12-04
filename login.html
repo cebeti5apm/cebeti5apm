@@ -1,6 +1,7 @@
 <-- Este código sirve para crear una página de inicio de sesión donde los usuarios pueden entrar a su cuenta utilizando su número de control y contraseña. -->
+
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,26 +11,28 @@
 </head>
 <body>
     <div class="login-card">
-        <h2>HOLA BIENVENIDO</h2>
+        <h2>WELCOME</h2>
+
         <form id="loginForm">
             <div class="mb-3">
-                <label for="NMC" class="form-label">Número de Control</label>
-                <input type="text" class="form-control" id="NMC" name="NMC" placeholder="Ingresa tu Número de Control" required>
+                <label for="controlNumber" class="form-label">Control Number</label>
+                <input type="text" class="form-control" id="controlNumber" name="controlNumber" placeholder="Enter your Control Number" required>
             </div>
-            
+
             <div class="mb-3">
-                <label for="password" class="form-label">Contraseña</label>
-                <input type="password" class="form-control" id="password" name="password" placeholder="Ingresa tu contraseña" maxlength="8" required>
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" maxlength="8" required>
             </div>
-            
-            <button type="submit" class="btn btn-primary btn-login">Ingresar</button>
-            
-            <div class="registro mt-3">
-                <p>¿No tienes una cuenta?</p>
-                <a href="registro.html" class="btn btn-outline-success btn-login">Registrarte</a>
+
+            <button type="submit" class="btn btn-primary login-button">Login</button>
+
+            <div class="registration mt-3">
+                <p>Don't have an account?</p>
+                <a href="registro.html" class="btn btn-outline-success login-button">Register</a>
             </div>
         </form>
     </div>
+
     <script src="libros.js"></script>
     <script src="login.js"></script>
 </body>
