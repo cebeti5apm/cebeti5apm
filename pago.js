@@ -1,3 +1,6 @@
+Es para controlar el proceso de pago de los libros, Primero verifica que el usuario haya iniciado sesión y que tenga libros en el carrito.
+Después muestra un resumen de los libros, sus precios y el total a pagar también revisa que los datos de la tarjeta sean correctos, como el número y la fecha de vencimiento
+
 
 var usuario = JSON.parse(localStorage.getItem("usuarioActual") || "null");
 var carrito = JSON.parse(localStorage.getItem("carrito") || "[]");
