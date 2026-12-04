@@ -1,3 +1,4 @@
+Este código sirve para verificar el inicio de sesión de los usuarios. Primero obtiene el número de control y la contraseña que ingresó la persona y los compara con los datos guardados en el navegador.
 const formularioLogin = document.getElementById("loginForm");
 
 formularioLogin.addEventListener("submit", function(event) {
