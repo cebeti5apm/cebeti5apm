@@ -1,68 +1,87 @@
 sirve para crear la página de pago de la librería. Muestra un resumen de los libros que el alumno desea comprar, sus datos y el total a pagar.
 También incluye un formulario donde se solicitan los datos de la tarjeta, como nombre del titular, banco, número de tarjeta, fecha de vencimiento y CVV.
 
+
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pago</title>
+    <title>Payment</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <style>
         body {
             background: linear-gradient(135deg, #4952a1e3, #71aed6);
             min-height: 100vh;
             font-family: Arial, sans-serif;
         }
-        .titulo {
+
+        .page-title {
             color: white;
             text-align: center;
             margin: 25px 0 20px 0;
         }
-        .caja {
+
+        .payment-box {
             border-radius: 15px;
             box-shadow: 0 8px 25px rgba(88,35,232,0.5);
         }
-        .caja h5 {
+
+        .payment-box h5 {
             color: #dd57a1;
         }
     </style>
 </head>
+
 <body>
 
-    <h2 class="titulo">Pago de tus libros</h2>
+    <h2 class="page-title">Book Payment</h2>
 
     <div class="container pb-5">
         <div class="row g-4 justify-content-center">
 
-            
+            <!-- Order Summary -->
             <div class="col-md-5">
-                <div class="card caja">
+                <div class="card payment-box">
                     <div class="card-body">
-                        <h5>Resumen del pedido</h5>
-                        <p class="mb-2" id="datosAlumno"></p>
-                        <div id="resumen"></div>
+
+                        <h5>Order Summary</h5>
+
+                        <p class="mb-2" id="studentData"></p>
+
+                        <div id="summary"></div>
+
                         <hr>
-                        <h5 class="text-dark">Total: $<span id="total">0</span></h5>
+
+                        <h5 class="text-dark">
+                            Total: $<span id="total">0</span>
+                        </h5>
+
                     </div>
                 </div>
             </div>
 
-            <!--datos del tarjeta-->
+            <!-- Card Information -->
             <div class="col-md-6">
-                <div class="card caja">
+                <div class="card payment-box">
                     <div class="card-body">
-                        <h5>Datos de la tarjeta</h5>
-                        <form id="pagoForm" class="row g-3">
+
+                        <h5>Card Information</h5>
+
+                        <form id="paymentForm" class="row g-3">
+
                             <div class="col-12">
-                                <label for="titular" class="form-label">Nombre del titular</label>
-                                <input type="text" class="form-control" id="titular" placeholder="Nombre completo del titular" required>
+                                <label for="cardholder" class="form-label">Cardholder Name</label>
+                                <input type="text" class="form-control" id="cardholder"
+                                    placeholder="Full name of the cardholder" required>
                             </div>
 
                             <div class="col-12">
-                                <label for="banco" class="form-label">Banco de la tarjeta</label>
-                                <select id="banco" class="form-control" required>
-                                    <option value="">Selecciona tu banco</option>
+                                <label for="bank" class="form-label">Card Bank</label>
+
+                                <select id="bank" class="form-control" required>
+                                    <option value="">Select your bank</option>
                                     <option>BBVA</option>
                                     <option>Nu</option>
                                     <option>Banamex</option>
@@ -78,29 +97,54 @@ También incluye un formulario donde se solicitan los datos de la tarjeta, como 
                                     <option>Hey Banco</option>
                                     <option>Afirme</option>
                                     <option>Banregio</option>
-                                    
-                                    <option>Otro banco</option>
+                                    <option>Other Bank</option>
                                 </select>
                             </div>
 
                             <div class="col-12">
-                                <label for="numero" class="form-label">Número de tarjeta</label>
-                                <input type="text" class="form-control" id="numero" maxlength="19" inputmode="numeric" placeholder="0000 0000 0000 0000" oninput="formatearTarjeta(this)" required>
+                                <label for="cardNumber" class="form-label">Card Number</label>
+
+                                <input type="text" class="form-control" id="cardNumber"
+                                    maxlength="19" inputmode="numeric"
+                                    placeholder="0000 0000 0000 0000"
+                                    oninput="formatCard(this)" required>
                             </div>
+
                             <div class="col-6">
-                                <label for="vencimiento" class="form-label">Vencimiento</label>
-                                <input type="text" class="form-control" id="vencimiento" maxlength="5" inputmode="numeric" placeholder="MM/AA" oninput="formatearFecha(this)" required>
+                                <label for="expiration" class="form-label">Expiration Date</label>
+
+                                <input type="text" class="form-control" id="expiration"
+                                    maxlength="5" inputmode="numeric"
+                                    placeholder="MM/YY"
+                                    oninput="formatDate(this)" required>
                             </div>
+
                             <div class="col-6">
                                 <label for="cvv" class="form-label">CVV</label>
-                                <input type="password" class="form-control" id="cvv" maxlength="3" inputmode="numeric" pattern="[0-9]{3}" title="Son 3 números" placeholder="123" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
+
+                                <input type="password" class="form-control" id="cvv"
+                                    maxlength="3" inputmode="numeric"
+                                    pattern="[0-9]{3}"
+                                    title="Enter 3 numbers"
+                                    placeholder="123"
+                                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                    required>
                             </div>
+
                             <div class="col-12">
-                                <button type="submit" class="btn btn-success w-100">Pagar $<span id="totalBoton">0</span></button>
-                                <a href="inicio.html" class="btn btn-outline-secondary w-100 mt-2">Volver a los libros</a>
+
+                                <button type="submit" class="btn btn-success w-100">
+                                    Pay $<span id="buttonTotal">0</span>
+                                </button>
+
+                                <a href="inicio.html"
+                                    class="btn btn-outline-secondary w-100 mt-2">
+                                    Back to Books
+                                </a>
+
                             </div>
                         </form>
-                       
+
                     </div>
                 </div>
             </div>
@@ -110,5 +154,6 @@ También incluye un formulario donde se solicitan los datos de la tarjeta, como 
 
     <script src="libros.js"></script>
     <script src="pago.js"></script>
+
 </body>
 </html>
