@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+    <div class="login-card">
+        <h2>HOLA BIENVENIDO</h2>
+        <form id="loginForm">
+            <div class="mb-3">
+                <label for="NMC" class="form-label">Número de Control</label>
+                <input type="text" class="form-control" id="NMC" name="NMC" placeholder="Ingresa tu Número de Control" required>
+            </div>
+            
+            <div class="mb-3">
+                <label for="password" class="form-label">Contraseña</label>
+                <input type="password" class="form-control" id="password" name="password" placeholder="Ingresa tu contraseña" maxlength="8" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-login">Ingresar</button>
+            
+            <div class="registro mt-3">
+                <p>¿No tienes una cuenta?</p>
+                <a href="registro.html" class="btn btn-outline-success btn-login">Registrarte</a>
+            </div>
+        </form>
+    </div>
+    <script src="libros.js"></script>
+    <script src="login.js"></script>
+</body>
+</html>

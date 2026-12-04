@@ -1,0 +1,30 @@
+body {
+    background: linear-gradient(135deg, #354d4ee3, #71aed6);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+}
+.login-card {
+    width: 100%;
+    max-width: 500px;
+    padding: 30px;
+    border-radius: 15px;
+    background-color: white;
+    box-shadow: 0 8px 25px rgba(124, 33, 33, 0.822);
+    margin: 20px;
+}
+.login-card h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #dd57a1;
+}
+.btn-login {
+    width: 100%;
+    margin-top: 10px;
+}
+.registro {
+    text-align: center;
+    margin-top: 20px;
+}
