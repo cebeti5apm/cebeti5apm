@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Librería</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #4952a1e3, #71aed6);
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+        .titulo {
+            color: white;
+            text-align: center;
+            margin: 25px 0 5px 0;
+        }
+        .bienvenida {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .tarjeta {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(88,35,232,0.5);
+            height: 100%;
+        }
+        .carrito-caja {
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(88,35,232,0.5);
+        }
+        #contenidoCarrito, #contenidoApartados {
+            max-height: 28vh;
+            overflow-y: auto;
+        }
+        .portada {
+            height: 260px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-weight: bold;
+        }
+        .portada img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .precio {
+            color: #dd57a1;
+            font-size: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!--navegacion-->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="inicio.html">Librería</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="inicio.html">Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="login.html" onclick="cerrarSesion()">Cerrar sesión</a>
+                    </li>
+                </ul>
+                <form class="d-flex" onsubmit="return false;">
+                    <input class="form-control me-2" type="search" id="buscador" placeholder="Buscar libro" aria-label="Search" oninput="buscar()">
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <h2 class="titulo">Compra tus libros</h2>
+    <h5 class="bienvenida" id="bienvenida"></h5>
+
+    <div class="container pb-5">
+        <div class="row g-4">
+
+            
+            <div class="col-lg-8">
+                <div class="row g-4" id="listaLibros"></div>
+            </div>
+
+            
+            <div class="col-lg-4 align-self-start sticky-lg-top" style="top: 15px;" id="carrito">
+
+                <!--carrito-->
+                <div class="card carrito-caja">
+                    <div class="card-body">
+                        <h5 class="card-title">Mi carrito <span class="badge bg-danger" id="contador">0</span></h5>
+                        <div id="contenidoCarrito"></div>
+                        <hr>
+                        <h5>Total: $<span id="total">0</span></h5>
+                        <button type="button" class="btn btn-outline-primary w-100 mb-2" onclick="apartar()">Apartar libros</button>
+                        <button type="button" class="btn btn-success w-100" onclick="irAPagar()">Ir a pagar</button>
+                    </div>
+                </div>
+
+                <!--apartar los libros-->
+                <div class="card carrito-caja mt-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Mis apartados <span class="badge bg-primary" id="contadorApartados">0</span></h5>
+                        <div id="contenidoApartados"></div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="libros.js"></script>
+    <script src="inicio.js"></script>
+</body>
+</html>
