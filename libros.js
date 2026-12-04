@@ -1,3 +1,6 @@
+Este código sirve para organizar los libros disponibles en la librería según el semestre de los alumnos. Cada libro tiene un número de identificación, título, precio, imagen y color.
+Los libros están separados desde primero hasta sexto semestre, para que cada alumno pueda ver únicamente los libros que le corresponden. También permite agregar nuevos libros o modificar los que ya existen.
+
 var librosPorSemestre = {
 
     // primer semestre
