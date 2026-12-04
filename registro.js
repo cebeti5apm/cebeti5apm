@@ -1,3 +1,4 @@
+sirve para registrar nuevos usuarios. Primero obtiene los datos que la persona escribió en el formulario, como nombre, apellidos, número de control, semestre, turno y especialidad.
 const formularioRegistro = document.getElementById("registroForm");
 
 formularioRegistro.addEventListener("submit", function(event) {
