@@ -2,252 +2,262 @@ Este código sirve para controlar el funcionamiento de la librería. Primero ver
     Después carga los libros que le corresponden según su semestre y permite buscarlos.
     También controla el carrito de compras, donde se pueden agregar o quitar libros, calcular el total y pasar a la página de pago.
 
-var usuario = JSON.parse(localStorage.getItem("usuarioActual") || "null");
-var libros = [];
 
-if (usuario == null) {
-    // Si no inició sesión, lo regresa al login
+var user = JSON.parse(localStorage.getItem("currentUser") || "null");
+var books = [];
+
+if (user == null) {
     window.location.href = "login.html";
 } else {
-    document.getElementById("bienvenida").innerText =
-        "Bienvenido " + usuario.nombre + " - Semestre: " + usuario.semestre + " - Especialidad: " + usuario.especialidad;
+    document.getElementById("welcome").innerText =
+        "Welcome " + user.name + " - Semester: " + user.semester + " - Specialty: " + user.specialty;
 
-    // Cargar solo los libros del semestre del alumno
-    libros = librosPorSemestre[parseInt(usuario.semestre)] || [];
+    books = booksBySemester[parseInt(user.semester)] || [];
 
-    if (libros.length == 0) {
-        alert("Por el momento no hay libros disponibles para tu semestre.");
+    if (books.length == 0) {
+        alert("There are currently no books available for your semester.");
         window.location.href = "login.html";
     }
 }
 
-function cerrarSesion() {
-    // El carrito se borra, pero los libros apartados se conservan
-    localStorage.removeItem("usuarioActual");
-    localStorage.removeItem("carrito");
+function closeSession() {
+    localStorage.removeItem("currentUser");
+    localStorage.removeItem("cart");
 }
 
-// El carrito se guarda en el navegador para que no se pierda al recargar
-var carrito = JSON.parse(localStorage.getItem("carrito") || "[]");
+var cart = JSON.parse(localStorage.getItem("cart") || "[]");
+var reservations = JSON.parse(localStorage.getItem("reservations") || "[]");
 
-// Libros apartados (de todos los alumnos, cada uno con su número de control)
-var apartados = JSON.parse(localStorage.getItem("apartados") || "[]");
+var searchText = "";
 
-var textoBusqueda = "";
-
-// ---------- MOSTRAR LIBROS ----------
-function mostrarLibros() {
+// DISPLAY BOOKS
+function displayBooks() {
     var html = "";
 
-    for (var i = 0; i < libros.length; i++) {
-        var l = libros[i];
+    for (var i = 0; i < books.length; i++) {
+        var book = books[i];
 
-        // filtro de búsqueda
-        if (l.titulo.toLowerCase().indexOf(textoBusqueda.toLowerCase()) == -1) {
+        if (book.title.toLowerCase().indexOf(searchText.toLowerCase()) == -1) {
             continue;
         }
 
         html += '<div class="col-12 col-sm-6 col-xl-4">';
-        html += '  <div class="card tarjeta">';
-        html += '    <div class="portada" style="background:' + l.color + '">';
-        html += '      ' + l.titulo;
-        html += '      <img src="' + l.imagen + '" onerror="this.style.display=\'none\'">';
+        html += '  <div class="card book-card">';
+        html += '    <div class="cover" style="background:' + book.color + '">';
+        html += '      ' + book.title;
+        html += '      <img src="' + book.image + '" onerror="this.style.display=\'none\'">';
         html += '    </div>';
         html += '    <div class="card-body">';
-        html += '      <h6 class="card-title">' + l.titulo + '</h6>';
-        html += '      <p class="precio mt-2">$' + l.precio + '</p>';
-        html += '      <button class="btn btn-outline-success btn-sm w-100" onclick="agregar(' + l.id + ')">Añadir al carrito</button>';
+        html += '      <h6 class="card-title">' + book.title + '</h6>';
+        html += '      <p class="price mt-2">$' + book.price + '</p>';
+        html += '      <button class="btn btn-outline-success btn-sm w-100" onclick="addToCart(' + book.id + ')">Add to Cart</button>';
         html += '    </div>';
         html += '  </div>';
         html += '</div>';
     }
 
     if (html == "") {
-        html = '<p class="text-white text-center">No se encontraron libros.</p>';
+        html = '<p class="text-white text-center">No books found.</p>';
     }
 
-    document.getElementById("listaLibros").innerHTML = html;
+    document.getElementById("bookList").innerHTML = html;
 }
 
-function buscar() {
-    textoBusqueda = document.getElementById("buscador").value;
-    mostrarLibros();
+function searchBooks() {
+    searchText = document.getElementById("searchBox").value;
+    displayBooks();
 }
 
-function buscarLibro(id) {
-    for (var i = 0; i < libros.length; i++) {
-        if (libros[i].id == id) {
-            return libros[i];
+function findBook(id) {
+    for (var i = 0; i < books.length; i++) {
+        if (books[i].id == id) {
+            return books[i];
         }
     }
 }
 
-// carro
-function agregar(id) {
-    // Revisar si el libro ya está en el carrito
-    for (var i = 0; i < carrito.length; i++) {
-        if (carrito[i].id == id) {
-            alert("Este libro ya está en tu carrito. No se puede agregar el mismo libro más de una vez.");
+// SHOPPING CART
+function addToCart(id) {
+
+    for (var i = 0; i < cart.length; i++) {
+        if (cart[i].id == id) {
+            alert("This book is already in your cart.");
             return;
         }
     }
 
-   
-    if (estaApartado(id)) {
-        alert("Este libro ya lo tienes apartado. Pásalo al carrito desde 'Mis apartados'.");
+    if (isReserved(id)) {
+        alert("This book is already reserved. Move it to your cart from 'My Reservations'.");
         return;
     }
 
-    carrito.push({ id: id });
-    guardarCarrito();
+    cart.push({ id: id });
+    saveCart();
 }
 
-function eliminar(id) {
-    for (var i = 0; i < carrito.length; i++) {
-        if (carrito[i].id == id) {
-            carrito.splice(i, 1);
+function removeFromCart(id) {
+    for (var i = 0; i < cart.length; i++) {
+        if (cart[i].id == id) {
+            cart.splice(i, 1);
             break;
         }
     }
-    guardarCarrito();
+
+    saveCart();
 }
 
-//pagina de pago
-function irAPagar() {
-    if (carrito.length == 0) {
-        alert("Tu carrito está vacío.");
+function goToPayment() {
+    if (cart.length == 0) {
+        alert("Your cart is empty.");
         return;
     }
+
     window.location.href = "pago.html";
 }
 
-function guardarCarrito() {
-    localStorage.setItem("carrito", JSON.stringify(carrito));
-    mostrarCarrito();
+function saveCart() {
+    localStorage.setItem("cart", JSON.stringify(cart));
+    displayCart();
 }
 
-function mostrarCarrito() {
+function displayCart() {
     var html = "";
     var total = 0;
 
-    for (var i = 0; i < carrito.length; i++) {
-        var l = buscarLibro(carrito[i].id);
-        if (l == undefined) {
+    for (var i = 0; i < cart.length; i++) {
+        var book = findBook(cart[i].id);
+
+        if (book == undefined) {
             continue;
         }
-        total = total + l.precio;
+
+        total = total + book.price;
 
         html += '<div class="d-flex justify-content-between align-items-center border-bottom py-2">';
         html += '  <div>';
-        html += '    <strong>' + l.titulo + '</strong><br>';
-        html += '    <small>$' + l.precio + '</small>';
+        html += '    <strong>' + book.title + '</strong><br>';
+        html += '    <small>$' + book.price + '</small>';
         html += '  </div>';
-        html += '  <button class="btn btn-outline-danger btn-sm" onclick="eliminar(' + l.id + ')">Quitar</button>';
+        html += '  <button class="btn btn-outline-danger btn-sm" onclick="removeFromCart(' + book.id + ')">Remove</button>';
         html += '</div>';
     }
 
     if (html == "") {
-        html = "<p>Tu carrito está vacío.</p>";
+        html = "<p>Your cart is empty.</p>";
     }
 
-    document.getElementById("contenidoCarrito").innerHTML = html;
+    document.getElementById("cartContent").innerHTML = html;
     document.getElementById("total").innerText = total;
-    document.getElementById("contador").innerText = carrito.length;
+    document.getElementById("counter").innerText = cart.length;
 }
 
-
-function estaApartado(id) {
-    if (usuario == null) {
+// RESERVED BOOKS
+function isReserved(id) {
+    if (user == null) {
         return false;
     }
-    for (var i = 0; i < apartados.length; i++) {
-        if (apartados[i].nmc == usuario.nmc && apartados[i].id == id) {
+
+    for (var i = 0; i < reservations.length; i++) {
+        if (reservations[i].controlNumber == user.controlNumber &&
+            reservations[i].id == id) {
             return true;
         }
     }
+
     return false;
 }
 
-
-function apartar() {
-    if (carrito.length == 0) {
-        alert("Tu carrito está vacío. Agrega libros para apartarlos.");
+function reserveBooks() {
+    if (cart.length == 0) {
+        alert("Your cart is empty. Add books to reserve them.");
         return;
     }
 
-    for (var i = 0; i < carrito.length; i++) {
-        apartados.push({ nmc: usuario.nmc, id: carrito[i].id });
+    for (var i = 0; i < cart.length; i++) {
+        reservations.push({
+            controlNumber: user.controlNumber,
+            id: cart[i].id
+        });
     }
 
-    carrito = [];
-    guardarCarrito();
-    guardarApartados();
+    cart = [];
 
-    alert("¡Libros apartados! Los encontrarás en 'Mis apartados'.");
+    saveCart();
+    saveReservations();
+
+    alert("Books successfully reserved! You can find them in 'My Reservations'.");
 }
 
+function removeReservation(id) {
+    for (var i = 0; i < reservations.length; i++) {
+        if (reservations[i].controlNumber == user.controlNumber &&
+            reservations[i].id == id) {
 
-function quitarApartado(id) {
-    for (var i = 0; i < apartados.length; i++) {
-        if (apartados[i].nmc == usuario.nmc && apartados[i].id == id) {
-            apartados.splice(i, 1);
+            reservations.splice(i, 1);
             break;
         }
     }
-    guardarApartados();
+
+    saveReservations();
 }
 
+function moveToCart(id) {
+    if (cart.some(item => item.id == id)) {
+        alert("This book is already in your cart.");
+        return;
+    }
 
-function pasarAlCarrito(id) {
-    quitarApartado(id);
-    carrito.push({ id: id });
-    guardarCarrito();
+    removeReservation(id);
+    cart.push({ id: id });
+    saveCart();
 }
 
-function guardarApartados() {
-    localStorage.setItem("apartados", JSON.stringify(apartados));
-    mostrarApartados();
+function saveReservations() {
+    localStorage.setItem("reservations", JSON.stringify(reservations));
+    displayReservations();
 }
 
-function mostrarApartados() {
+function displayReservations() {
     var html = "";
-    var cantidad = 0;
+    var quantity = 0;
 
-    if (usuario != null) {
-        for (var i = 0; i < apartados.length; i++) {
-            // Mostrar solo los apartados de este alumno
-            if (apartados[i].nmc != usuario.nmc) {
+    if (user != null) {
+        for (var i = 0; i < reservations.length; i++) {
+
+            if (reservations[i].controlNumber != user.controlNumber) {
                 continue;
             }
 
-            var l = buscarLibro(apartados[i].id);
-            if (l == undefined) {
+            var book = findBook(reservations[i].id);
+
+            if (book == undefined) {
                 continue;
             }
-            cantidad = cantidad + 1;
+
+            quantity++;
 
             html += '<div class="d-flex justify-content-between align-items-center border-bottom py-2">';
             html += '  <div>';
-            html += '    <strong>' + l.titulo + '</strong><br>';
-            html += '    <small>$' + l.precio + '</small>';
+            html += '    <strong>' + book.title + '</strong><br>';
+            html += '    <small>$' + book.price + '</small>';
             html += '  </div>';
             html += '  <div>';
-            html += '    <button class="btn btn-outline-success btn-sm" onclick="pasarAlCarrito(' + l.id + ')">Al carrito</button> ';
-            html += '    <button class="btn btn-outline-danger btn-sm" onclick="quitarApartado(' + l.id + ')">Quitar</button>';
+            html += '    <button class="btn btn-outline-success btn-sm" onclick="moveToCart(' + book.id + ')">Add to Cart</button> ';
+            html += '    <button class="btn btn-outline-danger btn-sm" onclick="removeReservation(' + book.id + ')">Remove</button>';
             html += '  </div>';
             html += '</div>';
         }
     }
 
     if (html == "") {
-        html = "<p>No tienes libros apartados.</p>";
+        html = "<p>You have no reserved books.</p>";
     }
 
-    document.getElementById("contenidoApartados").innerHTML = html;
-    document.getElementById("contadorApartados").innerText = cantidad;
+    document.getElementById("reservedContent").innerHTML = html;
+    document.getElementById("reservedCounter").innerText = quantity;
 }
 
-
-mostrarLibros();
-mostrarCarrito();
-mostrarApartados();
+// INITIALIZE PAGE
+displayBooks();
+displayCart();
+displayReservations();
