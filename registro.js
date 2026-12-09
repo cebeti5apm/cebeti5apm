@@ -1,55 +1,58 @@
-sirve para registrar nuevos usuarios. Primero obtiene los datos que la persona escribió en el formulario, como nombre, apellidos, número de control, semestre, turno y especialidad.
+<!--sirve para registrar nuevos usuarios. Primero obtiene los datos que la persona escribió en el formulario, como nombre, apellidos, número de control, semestre, turno y especialidad.-->
+
 const formularioRegistro = document.getElementById("registroForm");
 
-formularioRegistro.addEventListener("submit", function(event) {
+const registrationForm = document.getElementById("registrationForm");
+
+registrationForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const nombre = document.getElementById("Nombre").value.trim();
-    const app = document.getElementById("APP").value.trim();
-    const apm = document.getElementById("APM").value.trim();
-    const nmc = document.getElementById("NMC").value.trim();
-    const semestre = document.getElementById("Semestre").value.trim();
-    const turno = document.getElementById("Turno").value.trim();
-    const especialidad = document.getElementById("especialidad").value;
+    const name = document.getElementById("Name").value.trim();
+    const lastName = document.getElementById("LastName").value.trim();
+    const secondLastName = document.getElementById("SecondLastName").value.trim();
+    const studentID = document.getElementById("StudentID").value.trim();
+    const semester = document.getElementById("Semester").value.trim();
+    const shift = document.getElementById("Shift").value.trim();
+    const specialty = document.getElementById("specialty").value;
     const password = document.getElementById("password").value;
-    const confirmar = document.getElementById("confirmar").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
 
-    // Validación de contraseña
-    if (password !== confirmar) {
-        alert("Las contraseñas no coinciden.");
+    // Password validation
+    if (password !== confirmPassword) {
+        alert("Passwords do not match.");
         return;
     }
 
     if (password.length > 8) {
-        alert("La contraseña no puede tener más de 8 caracteres.");
+        alert("The password cannot be longer than 8 characters.");
         return;
     }
 
-    const usuarios = JSON.parse(localStorage.getItem("usuarios") || "[]");
+    const users = JSON.parse(localStorage.getItem("users") || "[]");
 
-    // Verificar si el número de control ya existe
-    const existe = usuarios.some(usuario => usuario.nmc === nmc);
+    // Check if the student ID is already registered
+    const exists = users.some(user => user.studentID === studentID);
 
-    if (existe) {
-        alert("El número de control ya está registrado.");
+    if (exists) {
+        alert("This student ID is already registered.");
         return;
     }
 
-    // Guardar usuario incluyendo la contraseña
-    const nuevoUsuario = {
-        nombre,
-        app,
-        apm,
-        nmc,
-        semestre,
-        turno,
-        especialidad,
+    // Save the new user, including the password
+    const newUser = {
+        name,
+        lastName,
+        secondLastName,
+        studentID,
+        semester,
+        shift,
+        specialty,
         password
     };
 
-    usuarios.push(nuevoUsuario);
-    localStorage.setItem("usuarios", JSON.stringify(usuarios));
-    
-    alert("¡Registro exitoso!");
+    users.push(newUser);
+    localStorage.setItem("users", JSON.stringify(users));
+
+    alert("Registration successful!");
     window.location.href = "login.html";
 });
