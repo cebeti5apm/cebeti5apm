@@ -2,159 +2,159 @@ Es para controlar el proceso de pago de los libros, Primero verifica que el usua
 Después muestra un resumen de los libros, sus precios y el total a pagar también revisa que los datos de la tarjeta sean correctos, como el número y la fecha de vencimiento
 
 
-var usuario = JSON.parse(localStorage.getItem("usuarioActual") || "null");
-var carrito = JSON.parse(localStorage.getItem("carrito") || "[]");
-var libros = [];
+var user = JSON.parse(localStorage.getItem("currentUser") || "null");
+var cart = JSON.parse(localStorage.getItem("cart") || "[]");
+var books = [];
 var total = 0;
 
-if (usuario == null) {
-   
-    window.location.href = "login.html";
-} else {
-    libros = librosPorSemestre[parseInt(usuario.semestre)] || [];
+if (user == null) {
 
-    if (carrito.length == 0) {
-        alert("Tu carrito está vacío.");
-        window.location.href = "inicio.html";
+    window.location.href = "login.html";
+
+} else {
+
+    books = booksBySemester[parseInt(user.semester)] || [];
+
+    if (cart.length == 0) {
+        alert("Your cart is empty.");
+        window.location.href = "home.html";
     }
 }
 
-function buscarLibro(id) {
-    for (var i = 0; i < libros.length; i++) {
-        if (libros[i].id == id) {
-            return libros[i];
+function findBook(id) {
+    for (var i = 0; i < books.length; i++) {
+        if (books[i].id == id) {
+            return books[i];
         }
     }
 }
 
+function formatCardNumber(field) {
+    var numbers = field.value.replace(/[^0-9]/g, "");
+    var groups = numbers.match(/.{1,4}/g);
 
-function formatearTarjeta(campo) {
-    var numeros = campo.value.replace(/[^0-9]/g, "");
-    var grupos = numeros.match(/.{1,4}/g);
-
-    if (grupos) {
-        campo.value = grupos.join(" ");
+    if (groups) {
+        field.value = groups.join(" ");
     } else {
-        campo.value = "";
+        field.value = "";
     }
 }
 
-// Vencimiento: solo números y una diagonal después del mes (MM/AA)
-function formatearFecha(campo) {
-    var numeros = campo.value.replace(/[^0-9]/g, "");
+// Expiration date: numbers only and a slash after the month (MM/YY)
+function formatDate(field) {
+    var numbers = field.value.replace(/[^0-9]/g, "");
 
-    if (numeros.length > 2) {
-        campo.value = numeros.substring(0, 2) + "/" + numeros.substring(2, 4);
+    if (numbers.length > 2) {
+        field.value = numbers.substring(0, 2) + "/" + numbers.substring(2, 4);
     } else {
-        campo.value = numeros;
+        field.value = numbers;
     }
 }
 
-
-function mostrarResumen() {
+function showSummary() {
     var html = "";
 
-    for (var i = 0; i < carrito.length; i++) {
-        var l = buscarLibro(carrito[i].id);
-        if (l == undefined) {
+    for (var i = 0; i < cart.length; i++) {
+        var book = findBook(cart[i].id);
+
+        if (book == undefined) {
             continue;
         }
-        total = total + l.precio;
+
+        total = total + book.price;
 
         html += '<div class="d-flex justify-content-between border-bottom py-2">';
-        html += '  <span>' + l.titulo + '</span>';
-        html += '  <strong>$' + l.precio + '</strong>';
+        html += '  <span>' + book.title + '</span>';
+        html += '  <strong>$' + book.price + '</strong>';
         html += '</div>';
     }
 
-    if (usuario != null) {
-        document.getElementById("datosAlumno").innerText =
-            usuario.nombre + " " + usuario.app + " - No. de control: " + usuario.nmc;
+    if (user != null) {
+        document.getElementById("studentData").innerText =
+            user.name + " " + user.lastName + " - Student ID: " + user.studentID;
     }
 
-    document.getElementById("resumen").innerHTML = html;
+    document.getElementById("summary").innerHTML = html;
     document.getElementById("total").innerText = total;
-    document.getElementById("totalBoton").innerText = total;
+    document.getElementById("buttonTotal").innerText = total;
 }
 
-// se priocesa eol pago
-var formularioPago = document.getElementById("pagoForm");
+// Process the payment
+var paymentForm = document.getElementById("paymentForm");
 
-formularioPago.addEventListener("submit", function(event) {
+paymentForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
-    var titular = document.getElementById("titular").value.trim();
-    var banco = document.getElementById("banco").value;
-    var numero = document.getElementById("numero").value.replace(/ /g, "");
-    var vencimiento = document.getElementById("vencimiento").value;
+    var cardholder = document.getElementById("cardholder").value.trim();
+    var bank = document.getElementById("bank").value;
+    var number = document.getElementById("number").value.replace(/ /g, "");
+    var expiration = document.getElementById("expiration").value;
 
-    
-    if (banco == "") {
-        alert("Selecciona el banco de tu tarjeta.");
+    if (bank == "") {
+        alert("Select your card's bank.");
         return;
     }
 
-    
-    if (numero.length != 16) {
-        alert("El número de tarjeta debe tener 16 dígitos.");
+    if (number.length != 16) {
+        alert("The card number must have 16 digits.");
         return;
     }
 
-    
-    var partes = vencimiento.split("/");
+    var parts = expiration.split("/");
 
-    if (partes.length != 2 || partes[1].length != 2) {
-        alert("Escribe el vencimiento como MM/AA, por ejemplo 10/27.");
+    if (parts.length != 2 || parts[1].length != 2) {
+        alert("Enter the expiration date as MM/YY, for example 10/27.");
         return;
     }
 
-    var mes = parseInt(partes[0]);
-    var anio = 2000 + parseInt(partes[1]);
+    var month = parseInt(parts[0]);
+    var year = 2000 + parseInt(parts[1]);
 
-    if (mes < 1 || mes > 12) {
-        alert("El mes del vencimiento no es válido (de 01 a 12).");
+    if (month < 1 || month > 12) {
+        alert("The expiration month is invalid (from 01 to 12).");
         return;
     }
 
-    // Revisar que la tarjeta no esté vencida
-    var hoy = new Date();
+    // Check if the card has expired
+    var today = new Date();
 
-    if (anio < hoy.getFullYear() || (anio == hoy.getFullYear() && mes < hoy.getMonth() + 1)) {
-        alert("La tarjeta está vencida.");
+    if (year < today.getFullYear() || (year == today.getFullYear() && month < today.getMonth() + 1)) {
+        alert("The card has expired.");
         return;
     }
 
-    // Lista de lo libro comprados
-    var titulos = [];
-    for (var i = 0; i < carrito.length; i++) {
-        var l = buscarLibro(carrito[i].id);
-        if (l != undefined) {
-            titulos.push(l.titulo);
+    // List of purchased book titles
+    var titles = [];
+
+    for (var i = 0; i < cart.length; i++) {
+        var book = findBook(cart[i].id);
+
+        if (book != undefined) {
+            titles.push(book.title);
         }
     }
 
-    // Guarda el pedido
-    var pedidos = JSON.parse(localStorage.getItem("pedidos") || "[]");
+    // Save the order
+    var orders = JSON.parse(localStorage.getItem("orders") || "[]");
 
-    pedidos.push({
-        nmc: usuario.nmc,
-        nombre: usuario.nombre,
-        libros: titulos,
+    orders.push({
+        studentID: user.studentID,
+        name: user.name,
+        books: titles,
         total: total,
-        banco: banco,
-        tarjeta: "**** " + numero.slice(-4),
-        titular: titular,
-        fecha: new Date().toLocaleString()
+        bank: bank,
+        card: "**** " + number.slice(-4),
+        cardholder: cardholder,
+        date: new Date().toLocaleString()
     });
 
-    localStorage.setItem("pedidos", JSON.stringify(pedidos));
+    localStorage.setItem("orders", JSON.stringify(orders));
 
-    
-    localStorage.removeItem("carrito");
+    localStorage.removeItem("cart");
 
-    alert("¡Pago realizado con éxito!\nTitular: " + titular + "\nBanco: " + banco + "\nTotal: $" + total + "\nTarjeta: **** " + numero.slice(-4));
-    window.location.href = "inicio.html";
+    alert("Payment completed successfully!\nCardholder: " + cardholder + "\nBank: " + bank + "\nTotal: $" + total + "\nCard: **** " + number.slice(-4));
+
+    window.location.href = "home.html";
 });
 
-
-mostrarResumen();
+showSummary();
